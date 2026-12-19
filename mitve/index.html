@@ -180,6 +180,12 @@ const C=[
  ['tub','אמבטיה','bath',170,75,58,'#ffffff',1],
  ['shower','מקלחון','bath',90,90,200,'#ffffff',1],
  ['washer','מכונת כביסה','bath',60,60,85,'#ffffff',1],
+ // ---- v4: real scanned models (CC-BY 4.0, Khronos glTF Sample Assets)
+ ['rsofa1','ספת קטיפה (מודל אמיתי)','real',218,103,79,'#22356b',1,'sofa'],
+ ['rsofa2','ספת עור ועץ (מודל אמיתי)','real',272,92,112,'#8a6a4f',1,'sofa'],
+ ['rchair1','כורסת קטיפה (מודל אמיתי)','real',82,57,69,'#e8743b',0,'armchair'],
+ ['rchair2','כורסת דמשק (מודל אמיתי)','real',82,57,69,'#6b4a7a',0,'armchair'],
+ ['rplant','עציץ ירוק (מודל אמיתי)','real',70,66,84,'#5d8a55',0,'plant',0,1],
  // ---- v2: 53 more (id,name,cat,w,d,h,color,wallSnap,builderAlias,elevation,round)
  ['pouf','פוף','living',50,50,42,'#b3473a',0,0,0,1],
  ['sideboard','מזנון נמוך','living',180,45,75,'#8a6a4f',1,'dresser'],
@@ -285,7 +291,7 @@ const C=[
  ['tap','ברז גינה עם צינור','yard',30,20,90,'#a39c8e',1,0,0,0],
  ['doghouse','מלונה לכלב','yard',90,110,90,'#b5835a',0,0,0,0],
 ];
-const CATS={living:'סלון',bed:'שינה',kids:'ילדים',office:'משרד',dining:'פינת אוכל',kitchen:'מטבח',bath:'אמבטיה וכביסה',decor:'דקור',outdoor:'מרפסת',garden:'צמחייה',yard:'ריהוט גינה',play:'משחק ופנאי',landscape:'שטחים ומבנים',misc:'חשמל ועוד'};
+const CATS={real:'מציאותי',living:'סלון',bed:'שינה',kids:'ילדים',office:'משרד',dining:'פינת אוכל',kitchen:'מטבח',bath:'אמבטיה וכביסה',decor:'דקור',outdoor:'מרפסת',garden:'צמחייה',yard:'ריהוט גינה',play:'משחק ופנאי',landscape:'שטחים ומבנים',misc:'חשמל ועוד'};
 const CI={};C.forEach(c=>CI[c[0]]={id:c[0],name:c[1],cat:c[2],w:c[3],d:c[4],h:c[5],color:c[6],ws:!!c[7],as:c[8]||null,el:c[9]||0,rd:!!c[10]});
 const TY=it=>CI[it.type]?.as||it.type;
 
@@ -312,7 +318,7 @@ function sample(){S=blank();
   op(600,300,'door',90);op(600,560,'door',80);op(140,480,'door',80);op(450,750,'door',100);
   op(300,0,'window',180);op(1000,200,'window',140);op(800,0,'window',120);op(1000,600,'window',80);op(0,250,'window',140);
   const it=(type,x,y,rot=0,ex={})=>{const c=CI[type];S.items.push({id:uid(),type,x,y,rot,w:c.w,d:c.d,h:c.h,el:c.el,color:c.color,...ex})};
-  it('sofa',300,410,180);it('coffee',300,300);it('rug',300,300,0);it('tv',300,33,0);it('armchair',110,280,90);it('plant',560,50);it('lamp',535,420);
+  it('rsofa1',300,410,180);it('coffee',300,300);it('rug',300,300,0);it('tv',300,33,0);it('rchair1',110,280,90);it('rplant',555,55);it('lamp',535,420);
   it('dtable',450,620,90);it('chair',405,580,90);it('chair',405,660,90);it('chair',495,580,270);it('chair',495,660,270);
   it('counter',70,710,180);it('stove',165,710,180);it('ksink',36,640,90,{});it('fridge',245,620,270);
   it('bed2',800,113,0);it('night',690,30);it('night',910,30);it('wardrobe',690,380,0,{w:150,rot:90});it('desk',940,330,270,{w:120});
@@ -675,7 +681,7 @@ function openProps(){if(!sel){closeSheet();return}sheetKind='props';
     $('shB').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{begin();p.name=b.dataset.n;commit();openProps()});
     bindSw('rf',c=>p.floor=c);$('rin').onclick=()=>enterRoom(f);return}}
 /* catalog */
-let catTab='living';
+let catTab='real';
 function openCatalog(){sheetKind='cat';const tabs=Object.entries(CATS).map(([k,v])=>`<button data-k="${k}" class="${k===catTab?'on':''}">${v}</button>`).join('');
   openSheet('רהיטים',`<div class="cat">${C.filter(c=>c[2]===catTab).map(c=>`<button class="card" data-id="${c[0]}"><canvas width="144" height="120"></canvas>${esc(c[1])}<small>${c[3]}×${c[4]}</small></button>`).join('')}</div>`,tabs);
   $('shTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{catTab=b.dataset.k;openCatalog()});
@@ -715,7 +721,7 @@ $('menuBtn').onclick=()=>{sheetKind='menu';openSheet('תפריט',`<div class="m
   <button class="mi" id="mnGarden">הוסף גינה סביב הבית</button><button class="mi" id="mnSample">דירה לדוגמה</button><button class="mi" id="mnNew">שרטוט בית חדש מאפס</button>
   <button class="mi" id="mnDims">${dims?'הסתר':'הצג'} מידות</button><button class="mi" id="mnShot">צילום של התוכנית</button>
   <button class="mi" id="mnExp">ייצוא וגיבוי (טקסט)</button><button class="mi" id="mnImp">ייבוא מגיבוי</button>
-  <button class="mi" id="mnHelp">איך משתמשים</button></div>`);
+  <button class="mi" id="mnHelp">איך משתמשים</button><button class="mi" id="mnCred">קרדיטים למודלים</button></div>`);
   $('mnGarden').onclick=()=>{closeSheet();addGarden()};
   $('mnSample').onclick=()=>{begin();sample();commit();closeSheet();fit()};
   $('mnNew').onclick=()=>{closeSheet();newPlan()};
@@ -725,6 +731,7 @@ $('menuBtn').onclick=()=>{sheetKind='menu';openSheet('תפריט',`<div class="m
     $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast2('הועתק')}catch(e){$('mx').select();toast('סמן והעתק ידנית')}}};
   $('mnImp').onclick=()=>{modal(`<h3>ייבוא</h3><p>הדבק כאן טקסט גיבוי.</p><textarea id="mi"></textarea><div class="btns"><button class="btn pri" id="mld">טען</button><button class="btn" id="mcl">ביטול</button></div>`);
     $('mld').onclick=()=>{try{const d=JSON.parse($('mi').value);if(!Array.isArray(d.walls))throw 0;begin();S={...blank(),...d};commit();closeModal();closeSheet();fit()}catch(e){toast('הטקסט לא תקין')}}};
+  $('mnCred').onclick=()=>modal(`<h3>קרדיטים</h3><p>המודלים בקטגוריה "מציאותי" לקוחים מ-Khronos glTF Sample Assets ברישיון CC BY 4.0: GlamVelvetSofa ו-DiffuseTransmissionPlant (Darmstadt Graphics Group), SheenWoodLeatherSofa, SheenChair ו-ChairDamaskPurplegold (Wayfair). הם הוקטנו ונדחסו לשימוש בטלפון.</p><div class="btns"><button class="btn pri" id="mcl">סגור</button></div>`);
   $('mnHelp').onclick=()=>modal(`<h3>איך משתמשים</h3><p><b>חדר</b>: גוררים מלבן. <b>קיר</b>: גוררים קו, מתחילים מקצה קיר כדי לחבר. קיר שנוגע באמצע קיר אחר מתחבר אליו.<br><b>דלת/חלון</b>: הקשה על קיר, ואז גרירה לאורכו.<br><b>רהיטים</b>: בוחרים מהקטלוג וגוררים. רהיט שמתקרב לקיר נצמד אליו ומסתובב לבד.<br>הקשה על חדר: שם ורצפה. הקשה על קיר: אורך, עובי וצבע.<br>שתי אצבעות: הזזה והגדלה. ב-3D: אצבע אחת מסובבת, שתיים מזיזות ומגדילות.<br>הכל נשמר אוטומטית בטלפון.</p><p><b>התקנה באייפון</b>: בספארי, כפתור השיתוף ואז "הוסף למסך הבית".</p><div class="btns"><button class="btn pri" id="mcl">הבנתי</button></div>`)};
 function newPlan(){begin();const h=S.wallH;S=blank();S.wallH=h;commit();if(mode3)setMode(false);V2={s:0.4,ox:W/2-300*0.4,oy:H/2-250*0.4};setTool('wall');draw();
   modal(`<h3>שרטוט מאפס</h3><p><b>קיר</b>: מקישים על נקודה ועוד נקודה, וכל הקשה מוסיפה קיר. הקשה על נקודת ההתחלה סוגרת את הצורה, והקשה כפולה על אותה נקודה מסיימת. אפשר גם לגרור קו.<br><b>חדר</b>: גוררים מלבן שלם בבת אחת.<br>כל משבצת גדולה ברקע היא מטר אחד. אחרי השרטוט, הקשה על קיר מאפשרת להקליד אורך מדויק.</p><div class="btns"><button class="btn pri" id="mcl">יאללה</button></div>`)}
@@ -741,7 +748,10 @@ $('m2').onclick=()=>setMode(false);$('m3').onclick=()=>setMode(true);
 async function setMode(m){mode3=m;$('m2').classList.toggle('on',!m);$('m3').classList.toggle('on',m);document.body.classList.toggle('m3',m);
   if(m){if(tool!=='select')setTool('select');hint('');if(!C3.r){$('loading3').style.display='grid';try{await init3()}catch(e){$('loading3').textContent='לא הצלחתי לטעון את התלת-ממד: '+e.message;return}$('loading3').style.display='none'}build3();resize3();if(!C3.fitted){view3('top');C3.fitted=1}C3.r.setAnimationLoop(loop3)}
   else{C3.r&&C3.r.setAnimationLoop(null);resize();}}
-let T,RBG=null;
+let T,RBG=null,GLTFL=null;
+const REAL={rsofa1:'velvet-sofa',rsofa2:'leather-sofa',rchair1:'velvet-chair',rchair2:'damask-chair',rplant:'plant'};const MODELS={};
+function loadModel(k){if(MODELS[k])return MODELS[k];return MODELS[k]=(async()=>{if(!GLTFL){const{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');const{MeshoptDecoder}=await import('three/addons/libs/meshopt_decoder.module.js');GLTFL=new GLTFLoader();GLTFL.setMeshoptDecoder(MeshoptDecoder)}
+  const g=await GLTFL.loadAsync('models/'+k+'.glb');const sc=g.scene;sc.traverse(o=>{if(o.isLight)o.visible=false;if(o.isMesh){o.castShadow=o.receiveShadow=true;for(const mt of[].concat(o.material)){if(mt.aoMap&&mt.aoMap.channel===1&&!o.geometry.attributes.uv1){mt.aoMap=null;mt.needsUpdate=true}}}});const bb=new T.Box3().setFromObject(sc);return MODELS[k]={sc,bb}})().catch(e=>{console.warn('model',k,e);MODELS[k]={failed:true};return null})}
 async function init3(){T=await import('three');const{OrbitControls}=await import('three/addons/controls/OrbitControls.js');const{RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');RBG=(await import('three/addons/geometries/RoundedBoxGeometry.js')).RoundedBoxGeometry;
   const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=0.95;
   $('v3').appendChild(r.domElement);const sc=new T.Scene();sc.background=new T.Color('#dfe6ea');sc.fog=new T.Fog('#dfe6ea',40,90);
@@ -774,7 +784,7 @@ function floorTex(kind){if(texs[kind])return texs[kind];const cv=document.create
       if(kind==='marble')for(let k=0;k<14;k++){g.strokeStyle='rgba(120,120,120,.18)';g.lineWidth=1+Math.random()*2;g.beginPath();let x=Math.random()*512,y=0;g.moveTo(x,y);while(y<512){x+=(Math.random()-.5)*60;y+=40;g.lineTo(x,y)}g.stroke()}}
   else{for(let k=0;k<6000;k++){g.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},${Math.random()<.5?0:255},.04)`;g.fillRect(Math.random()*512,Math.random()*512,2,2)}}
   const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return texs[kind]=t}
-function build3(){if(!T||!C3.sc)return;if(C3.g){C3.sc.remove(C3.g);C3.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+function build3(){if(!T||!C3.sc)return;if(C3.g){C3.sc.remove(C3.g);C3.g.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose()})}
   const g=new T.Group();C3.g=g;const H=S.wallH,Hc=low?Math.min(110,H):H;
   // floors
   for(const f of rooms()){const sh=new T.Shape(f.poly.map(p=>new T.Vector2(p.x/100,-p.y/100)));const geo=new T.ShapeGeometry(sh);const kind=f.p?.floor||'wood';
@@ -803,7 +813,10 @@ function build3(){if(!T||!C3.sc)return;if(C3.g){C3.sc.remove(C3.g);C3.g.traverse
   const b=bbox(),cxm=(b.x0+b.x1)/200,czm=(b.y0+b.y1)/200,sz=Math.max(b.x1-b.x0,b.y1-b.y0)/100+4;const sun=C3.sun;sun.position.set(cxm+sz*.5,sz*1.1,czm+sz*.35);sun.target.position.set(cxm,0,czm);const sc=sun.shadow.camera;sc.left=sc.bottom=-sz*.75;sc.right=sc.top=sz*.75;sc.far=sz*3;sc.updateProjectionMatrix();
   hl3()}
 function hl3(){if(!C3.g)return;if(C3.box){C3.sc.remove(C3.box);C3.box=null}if(!sel||sel.k==='room')return;let tgt=null;C3.g.traverse(o=>{if(o.userData.k===sel.k&&o.userData.id===sel.id)tgt=o});if(!tgt)return;const bh=new T.BoxHelper(tgt,'#1f5eff');C3.box=bh;C3.sc.add(bh)}
-function buildItem(g,it){const w=it.w,d=it.d,h=it.h,c=it.color,sh=shade(c,-.15),hi=shade(c,.15);
+function buildItem(g,it){const rk=REAL[it.type];if(rk){const m=MODELS[rk];if(m&&m.sc){const c=m.sc.clone(true),b=m.bb,sx=it.w/((b.max.x-b.min.x)*100||1),sy=it.h/((b.max.y-b.min.y)*100||1),sz=it.d/((b.max.z-b.min.z)*100||1);
+      c.traverse(o=>o.userData.keep=1);c.scale.set(sx*100,sy*100,sz*100);c.position.set(-(b.min.x+b.max.x)/2*sx*100,-b.min.y*sy*100,-(b.min.z+b.max.z)/2*sz*100);g.add(c);return}
+    if(!m||!m.failed){Promise.resolve(loadModel(rk)).then(r=>{if(r)queue3()})}}
+  const w=it.w,d=it.d,h=it.h,c=it.color,sh=shade(c,-.15),hi=shade(c,.15);
   const FAB=['sofa','sofa2','corner','armchair','pouf','beanbag','curtain','rug','bed2','bed1','recliner','osofa','eggchair','hammock','lounger','bunk','kidsbed','officechair'],isFab=FAB.includes(it.type)||FAB.includes(CI[it.type]?.as);
   const MX=(col,o={})=>{if(o.metalness||o.transparent||o.emissive||o.map)return M(col,o);if(isFab&&(col===c||col===sh||col===hi))return M(col,{...o,tx:'fab'});if(woodish(col))return M(col,{...o,tx:'wood'});return M(col,o)};
   const B=(bw,bh,bd,x,y,z,col=c,o={})=>{bw=Math.max(bw,.1);bh=Math.max(bh,.1);bd=Math.max(bd,.1);const soft=RBG&&isFab&&(col===c||col===sh||col===hi)&&Math.min(bw,bh,bd)>4;const m=new T.Mesh(soft?new RBG(bw,bh,bd,2,Math.min(5,Math.min(bw,bh,bd)*.3)):new T.BoxGeometry(bw,bh,bd),MX(col,o));m.position.set(x,y+bh/2,z);g.add(m);return m};
